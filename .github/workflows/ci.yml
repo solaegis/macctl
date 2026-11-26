@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-15-intel' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Toolchain
         run: swift --version
       - name: Build

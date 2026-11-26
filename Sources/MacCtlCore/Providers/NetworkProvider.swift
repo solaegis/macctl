@@ -200,7 +200,7 @@ public enum NetworkProvider {
 
     public static func parseWifi(_ object: Any) throws -> Record {
         guard let iface = try wifiInterface(object) else {
-            throw MacCtlError.notFound(kind: "Wi-Fi interface", name: "any")
+            throw MacCtlError.notFound(kind: "hardware", name: "Wi-Fi interface")
         }
         var record: Record = [
             "interface": Value(iface.string("_name")),

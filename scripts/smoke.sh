@@ -7,8 +7,13 @@ bin="${1:-macctl}"
 failures=0
 
 run() {
-  if "$bin" "$@" --format=json >/dev/null 2>"${TMPDIR:-/tmp}/macctl-smoke.err"; then
+  "$bin" "$@" --format=json >/dev/null 2>"${TMPDIR:-/tmp}/macctl-smoke.err"
+  local status=$?
+  if [[ $status -eq 0 ]]; then
     printf 'ok    %s\n' "$*"
+  elif [[ $status -eq 3 ]]; then
+    # not-found: hardware such as Wi-Fi or a battery is absent on this machine.
+    printf 'skip  %s: %s\n' "$*" "$(tr '\n' ' ' < "${TMPDIR:-/tmp}/macctl-smoke.err")"
   else
     printf 'FAIL  %s: %s\n' "$*" "$(tr '\n' ' ' < "${TMPDIR:-/tmp}/macctl-smoke.err")"
     failures=$((failures + 1))

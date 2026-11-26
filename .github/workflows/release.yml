@@ -20,7 +20,7 @@ jobs:
     env:
       TAP_REPO: solaegis/homebrew-tap
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check tag matches source version
         run: |
@@ -74,7 +74,7 @@ jobs:
           git commit -m "macctl ${VERSION}"
           git push
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: macctl-${{ env.VERSION }}
           path: dist/
