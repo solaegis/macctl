@@ -2,6 +2,9 @@
 
 One consistent, scriptable command line for macOS, modelled on `gcloud`.
 
+**Docs:** [solaegis.github.io/macctl](https://solaegis.github.io/macctl/) ·
+**Examples:** [examples/](examples/)
+
 macOS ships dozens of management tools (`diskutil`, `pmset`, `networksetup`,
 `scutil`, `launchctl`, `spctl`, `codesign`, `fdesetup`, ...), each with its own
 flags and its own output format. `macctl` wraps them behind one grammar and one
@@ -42,7 +45,8 @@ From a checkout, `task install` installs to `~/.local/bin` (override with
 
 ## Commands
 
-Release 0.1 is read-only: every command inspects state and changes nothing.
+Most of the surface is read-only. `focus` can mutate via your Shortcuts
+mappings and supports command-local `--dry-run` on activate/clear/restore.
 
 | Group | Resource | Verbs | Backed by |
 |---|---|---|---|
@@ -67,8 +71,43 @@ Release 0.1 is read-only: every command inspects state and changes nothing.
 | | `filevault` | describe | `fdesetup status` |
 | | `sip` | describe | `csrutil status` |
 | | `identity` | list | `security find-identity -p codesigning` |
+| `focus` | `mode` | list, describe, activate, clear | Do Not Disturb JSON DB; `shortcuts run` |
+| | `status` | describe | Assertions.json |
+| | `stack` | list, restore | `~/.local/share/macctl/focus_stack.json` |
+| | `shortcut` | list, set, unset | `~/.config/macctl/focus_shortcuts` |
 | `config` | properties, `configurations` | list, get, set, unset, create, activate, describe, delete | `~/.config/macctl` |
 | `info` | | | installation and tool discovery |
+
+### Focus setup
+
+Listing and describing Focus modes reads
+`~/Library/DoNotDisturb/DB/*.json`. Grant **Full Disk Access** to your
+terminal (or the `macctl` binary) if those reads fail with permission denied.
+
+There is no public API to switch Focus. Activation runs Shortcuts you own:
+
+1. In Shortcuts, create one shortcut per mode that uses **Set Focus** (On until
+   Turned Off), plus one that uses **Turn Off Focus**.
+2. Run `shortcuts list --show-identifiers` and copy the UUIDs.
+3. Map them:
+
+```bash
+macctl focus shortcut set com.apple.focus.personal-time <uuid>
+macctl focus shortcut set clear <turn-off-uuid>
+```
+
+Then:
+
+```bash
+macctl focus status describe
+macctl focus mode activate com.apple.focus.personal-time --dry-run
+macctl focus mode activate com.apple.focus.personal-time
+macctl focus stack restore
+```
+
+`activate` and `clear` push the previous state onto a restore stack;
+`stack restore` pops it. `--dry-run` prints the intended `shortcuts run`
+command and does not change Focus or the stack.
 
 `macctl GROUP --help` lists resources and `macctl GROUP RESOURCE VERB --help`
 documents each command.
@@ -147,7 +186,7 @@ for a later phase; see [docs/PLAN.md](docs/PLAN.md).
 | 0 | success |
 | 2 | invalid argument (bad `--format`, `--filter`, property, or value) |
 | 3 | not found (volume, service, configuration, path) |
-| 4 | permission denied (re-run with `sudo`) |
+| 4 | permission denied (re-run with `sudo`, or grant Full Disk Access for Focus) |
 | 5 | backing tool missing or failed |
 | 6 | backing tool output could not be parsed |
 | 7 | configuration error |
@@ -166,6 +205,8 @@ task test           # unit tests (swift-testing, parsers run on captured fixture
 task smoke          # run every command against this Mac
 task formula:test   # style, audit, install, and test the formula in a throwaway tap
 task install        # release build into ~/.local/bin with zsh completion
+task docs:serve     # local MkDocs preview (https://solaegis.github.io/macctl/)
+task docs:build     # strict docs build into site/
 ```
 
 Layout:

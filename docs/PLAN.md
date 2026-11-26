@@ -46,6 +46,20 @@ Global flags: `--format` (with projections), `--filter`, `--limit`,
 - Read-only resources: see the command table in the README.
 - Homebrew formula, CI, and tag-driven release workflow.
 
+### Phase 1.5: Focus (early mutators)
+
+Ships ahead of Phase 2 global `--dry-run` / `--yes` / audit. Mutators use
+command-local `--dry-run` only.
+
+- `focus mode list|describe`, `focus status describe` (Do Not Disturb JSON DB;
+  Full Disk Access may be required).
+- `focus mode activate|clear`, `focus stack list|restore` via `shortcuts run`
+  and `~/.config/macctl/focus_shortcuts` UUID map; restore stack at
+  `~/.local/share/macctl/focus_stack.json`.
+- `focus shortcut list|set|unset`.
+- Non-goals for this phase: editing schedules/allowlists, writing Assertions,
+  private DoNotDisturb XPC.
+
 ### Phase 2: mutating operations with safety
 
 - `--dry-run` (print the exact backing commands), `--yes`, and confirmation
@@ -57,6 +71,22 @@ Global flags: `--format` (with projections), `--filter`, `--limit`,
 - `preferences` group (`defaults` read/write/delete by domain and key).
 - `print queue list/create/delete/set-default` (`lpadmin`, `lpstat`).
 
+### Phase 2.5: swiss-knife inventory (read-first)
+
+Surfaces that close day-2 admin gaps not covered elsewhere. Prefer read-only
+first; mutators wait on Phase 2 global `--dry-run` / `--yes`.
+
+- `process list|describe` (`ps`); later `signal`.
+- `app list|describe` (`lsappinfo`, `system_profiler SPApplicationsDataType`);
+  later `open|quit`.
+- `update list|describe|install` (`softwareupdate`).
+- `profile list|describe`; `mdm enrollment describe` (`profiles`,
+  `SPConfigurationProfileDataType`).
+- `security firewall describe|update` (`socketfilterfw`).
+- `network interface|route` list/describe; `network location` list/switch;
+  `network proxy` describe/update (`ifconfig`, `netstat`/`route`,
+  `networksetup`).
+
 ### Phase 3: security, backup, services
 
 - `backup` group (`tmutil`): status, destination list, start, snapshot list/thin,
@@ -66,6 +96,16 @@ Global flags: `--format` (with projections), `--filter`, `--limit`,
   `file search` (`mdfind`), `file index describe/update` (`mdutil`).
 - `identity user list/describe`, `identity group list` (`dscl`, `dseditgroup`);
   mutating user and Secure Token verbs stay opt-in because MDM usually owns them.
+
+### Phase 3.5: nice-to-have ops surface
+
+- `shortcut list|run` (generalize Focus's Shortcuts path once the map proves out).
+- `package receipt list|describe` (`pkgutil`); optional `forget`.
+- `disk usage describe`; APFS `snapshot` list.
+- `network vpn` list/connect (`scutil --nc`); hostname get/set (`scutil`).
+- `display list`; `audio device list` (built-in paths only).
+- `sharing` (remote login / SMB); `security keychain` list/lock; certificate list.
+- `screen lock`; login items list; thin clipboard get/set.
 
 ### Phase 4: fleet and profile features
 

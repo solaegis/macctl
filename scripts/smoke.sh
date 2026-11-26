@@ -14,6 +14,9 @@ run() {
   elif [[ $status -eq 3 ]]; then
     # not-found: hardware such as Wi-Fi or a battery is absent on this machine.
     printf 'skip  %s: %s\n' "$*" "$(tr '\n' ' ' < "${TMPDIR:-/tmp}/macctl-smoke.err")"
+  elif [[ $status -eq 4 ]]; then
+    # permission-denied: Focus DB may need Full Disk Access; daemon list needs root.
+    printf 'skip  %s: %s\n' "$*" "$(tr '\n' ' ' < "${TMPDIR:-/tmp}/macctl-smoke.err")"
   else
     printf 'FAIL  %s: %s\n' "$*" "$(tr '\n' ' ' < "${TMPDIR:-/tmp}/macctl-smoke.err")"
     failures=$((failures + 1))
@@ -44,6 +47,10 @@ run security signature describe /System/Applications/Calculator.app
 run security filevault describe
 run security sip describe
 run security identity list
+run focus mode list
+run focus status describe
+run focus stack list
+run focus shortcut list
 run info
 
 echo

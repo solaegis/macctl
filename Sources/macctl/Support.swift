@@ -128,8 +128,12 @@ extension MacCtlCommand {
             try execute(try Context(globals: globals))
         } catch let error as MacCtlError {
             Context.writeStderr("ERROR: (\(Self.commandPath)) [\(error.category)] \(error)")
-            if case .permissionDenied = error {
-                Context.writeStderr("Hint: re-run the command with sudo.")
+            if case .permissionDenied(let message) = error {
+                if message.localizedCaseInsensitiveContains("Full Disk Access") {
+                    Context.writeStderr("Hint: grant Full Disk Access in System Settings > Privacy & Security.")
+                } else {
+                    Context.writeStderr("Hint: re-run the command with sudo.")
+                }
             }
             throw ExitCode(error.exitCode)
         }
