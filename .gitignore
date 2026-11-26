@@ -1,6 +1,8 @@
 .build/
 .swiftpm/
 dist/
+site/
+.venv/
 *.xcodeproj
 xcuserdata/
 .DS_Store

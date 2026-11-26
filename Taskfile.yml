@@ -57,7 +57,29 @@ tasks:
     cmds:
       - scripts/brew-local-test.sh
 
+  docs:venv:
+    desc: Create .venv with MkDocs Material if missing
+    internal: true
+    status:
+      - test -x .venv/bin/mkdocs
+    cmds:
+      - python3 -m venv .venv
+      - .venv/bin/pip install -q mkdocs-material
+
+  docs:serve:
+    desc: Serve the MkDocs Material docs site locally
+    deps: [docs:venv]
+    silent: false
+    cmds:
+      - .venv/bin/mkdocs serve
+
+  docs:build:
+    desc: Build the docs site into site/ (strict)
+    deps: [docs:venv]
+    cmds:
+      - NO_MKDOCS_2_WARNING=1 .venv/bin/mkdocs build --strict
+
   clean:
     desc: Remove build output
     cmds:
-      - rm -rf .build dist
+      - rm -rf .build dist site .venv

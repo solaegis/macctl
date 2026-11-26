@@ -1,0 +1,60 @@
+site_name: macctl
+site_description: gcloud-style command-line interface for inspecting and managing macOS
+site_url: https://solaegis.github.io/macctl/
+repo_url: https://github.com/solaegis/macctl
+repo_name: solaegis/macctl
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - tables
+  - toc:
+      permalink: true
+
+exclude_docs: |
+  PLAN.md
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Commands: commands.md
+  - Output and filters: output.md
+  - Configuration: configuration.md
+  - Focus: focus.md
+  - Exit codes and privileges: exit-codes.md
+  - Examples: examples.md
+  - Development: development.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/solaegis/macctl
