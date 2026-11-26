@@ -43,7 +43,7 @@ brew audit --formula --strict "$tap/macctl"
 
 echo "==> install from local tarball"
 sed -i '' "s#^  url \".*\"#  url \"file://${tarball}\"#" "$formula"
-HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 brew install --build-from-source "$tap/macctl"
+HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source "$tap/macctl"
 
 echo "==> brew test"
 brew test "$tap/macctl"
