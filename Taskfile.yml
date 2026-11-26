@@ -1,0 +1,63 @@
+version: "3"
+
+silent: true
+
+vars:
+  VERSION:
+    sh: sed -n 's/.*current = "\(.*\)".*/\1/p' Sources/MacCtlCore/Version.swift
+  PREFIX: '{{.PREFIX | default (printf "%s/.local" .HOME)}}'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  build:
+    desc: Debug build
+    cmds:
+      - swift build
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - swift test
+
+  release:
+    desc: Universal (arm64 + x86_64) release binary in dist/
+    cmds:
+      - swift build --configuration release --product macctl --arch arm64 --arch x86_64
+      - mkdir -p dist
+      - cp .build/apple/Products/Release/macctl dist/macctl
+      - echo "dist/macctl ({{.VERSION}})"
+
+  install:
+    desc: Build release and install to PREFIX/bin (default ~/.local) with completions
+    cmds:
+      - swift build --configuration release --product macctl
+      - mkdir -p "{{.PREFIX}}/bin" "{{.PREFIX}}/share/zsh/site-functions"
+      - install -m 0755 .build/release/macctl "{{.PREFIX}}/bin/macctl"
+      - '"{{.PREFIX}}/bin/macctl" --generate-completion-script zsh > "{{.PREFIX}}/share/zsh/site-functions/_macctl"'
+      - echo "installed {{.PREFIX}}/bin/macctl"
+
+  smoke:
+    desc: Run every read-only command against this Mac
+    deps: [build]
+    cmds:
+      - scripts/smoke.sh .build/debug/macctl
+
+  formula:
+    desc: Render the Homebrew formula for VERSION (tag must be pushed) into dist/macctl.rb
+    cmds:
+      - mkdir -p dist
+      - scripts/render-formula.sh {{.VERSION}} > dist/macctl.rb
+      - echo "dist/macctl.rb"
+
+  formula:test:
+    desc: Style, audit, install, and brew-test the formula from HEAD in a throwaway local tap
+    cmds:
+      - scripts/brew-local-test.sh
+
+  clean:
+    desc: Remove build output
+    cmds:
+      - rm -rf .build dist

@@ -1,0 +1,31 @@
+class Macctl < Formula
+  desc "Unified, gcloud-style command-line interface for inspecting macOS"
+  homepage "https://github.com/solaegis/macos-cli"
+  url "https://github.com/solaegis/macos-cli/archive/refs/tags/v@VERSION@.tar.gz"
+  sha256 "@SHA256@"
+  license "MIT"
+  head "https://github.com/solaegis/macos-cli.git", branch: "main"
+
+  depends_on macos: :ventura
+
+  uses_from_macos "swift" => :build
+
+  def install
+    system "swift", "build", "--disable-sandbox", "--configuration", "release", "--product", "macctl"
+    bin.install ".build/release/macctl"
+    generate_completions_from_executable(bin/"macctl", "--generate-completion-script")
+  end
+
+  test do
+    ENV["MACCTL_CONFIG_DIR"] = testpath/"config"
+
+    assert_equal version.to_s, shell_output("#{bin}/macctl --version").strip unless build.head?
+    assert_match "product_version", shell_output("#{bin}/macctl system os describe --format=yaml")
+
+    system bin/"macctl", "config", "set", "core/format", "json"
+    assert_match "\"product_name\"", shell_output("#{bin}/macctl system os describe")
+
+    output = shell_output("#{bin}/macctl system os describe --format=xml 2>&1", 2)
+    assert_match "unknown format", output
+  end
+end
