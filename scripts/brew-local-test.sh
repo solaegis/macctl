@@ -30,6 +30,10 @@ git -C "$root" archive --format=tar.gz --prefix="macos-cli-${version}/" -o "$tar
 sha="$(shasum -a 256 "$tarball" | awk '{print $1}')"
 
 brew tap-new --no-git "$tap" >/dev/null
+# Homebrew 5+ refuses formulae from taps that have not been trusted.
+if brew commands --quiet | grep -qx trust; then
+  brew trust "$tap" >/dev/null
+fi
 formula="$(brew --repository "$tap")/Formula/macctl.rb"
 
 echo "==> style and audit (published URL)"
