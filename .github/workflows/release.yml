@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15-intel' }}
     env:
       TAP_REPO: solaegis/homebrew-tap
     steps:
