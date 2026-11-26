@@ -18,6 +18,8 @@ struct MacCtl: ParsableCommand {
           macctl disk volume list --filter='kind=apfs-volume mounted=true'
           macctl network service list --format='value(name,device)'
           macctl security signature describe /Applications/Safari.app --format=json
+          macctl focus status describe
+          macctl focus mode activate Work --dry-run
         """,
         version: MacCtlVersion.current,
         subcommands: [
@@ -28,6 +30,7 @@ struct MacCtl: ParsableCommand {
             NetworkGroup.self,
             ServiceGroup.self,
             SecurityGroup.self,
+            FocusGroup.self,
             InfoCommand.self,
         ]
     )

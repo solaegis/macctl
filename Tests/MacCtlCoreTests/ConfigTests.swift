@@ -56,3 +56,52 @@ struct ConfigTests {
         #expect(store.activeName(override: "flag") == "flag")
     }
 }
+
+struct FocusShortcutStoreTests {
+    @Test func setListUnsetRoundTrip() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("macctl-focus-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = FocusShortcutStore(directory: dir)
+        let work = "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"
+        let clear = "11111111-2222-3333-4444-555555555555"
+        try store.set("com.apple.focus.work", uuid: work)
+        try store.set(FocusShortcutStore.clearKey, uuid: clear)
+        let records = try store.list()
+        #expect(records.count == 2)
+        #expect(records[0]["mode_identifier"] == "clear")
+        #expect(try store.uuid(for: "com.apple.focus.work") == work)
+        #expect(try store.uuid(for: "clear") == clear)
+        try store.unset("com.apple.focus.work")
+        #expect(throws: MacCtlError.self) { try store.uuid(for: "com.apple.focus.work") }
+    }
+
+    @Test func rejectsInvalidUUID() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("macctl-focus-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = FocusShortcutStore(directory: dir)
+        #expect(throws: MacCtlError.self) {
+            try store.set("com.apple.focus.work", uuid: "not-a-uuid")
+        }
+    }
+}
+
+struct FocusStackStoreTests {
+    @Test func pushPopOrder() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("macctl-stack-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = FocusStackStore(directory: dir)
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        let t1 = Date(timeIntervalSince1970: 1_700_000_100)
+        try store.push(modeIdentifier: nil, at: t0)
+        try store.push(modeIdentifier: "com.apple.focus.work", at: t1)
+        let listed = try store.list()
+        #expect(listed.count == 2)
+        #expect(listed[0]["mode_identifier"] == .null)
+        #expect(listed[1]["mode_identifier"] == "com.apple.focus.work")
+        #expect(try store.pop() == "com.apple.focus.work")
+        #expect(try store.pop() == nil)
+        #expect(throws: MacCtlError.notFound(kind: "focus stack entry", name: "top")) {
+            try store.pop()
+        }
+    }
+}

@@ -340,6 +340,139 @@ struct LaunchdParserTests {
     }
 }
 
+struct FocusParserTests {
+    func configurationsJSON() -> [String: Any] {
+        [
+            "data": [[
+                "modeConfigurations": [
+                    "com.apple.donotdisturb.mode.default": [
+                        "triggers": ["triggers": [[
+                            "class": "DNDModeConfigurationScheduleTrigger",
+                            "timePeriodStartTimeHour": 23,
+                            "timePeriodStartTimeMinute": 0,
+                            "timePeriodEndTimeHour": 5,
+                            "timePeriodEndTimeMinute": 0,
+                            "timePeriodWeekdays": 127,
+                            "enabledSetting": 2,
+                        ]]],
+                        "mode": [
+                            "name": "Do Not Disturb",
+                            "tintColorName": "systemIndigoColor",
+                            "identifier": "00000000-0000-4000-8000-000000000001",
+                            "semanticType": 0,
+                            "symbolImageName": "moon.fill",
+                            "modeIdentifier": "com.apple.donotdisturb.mode.default",
+                        ],
+                    ],
+                    "com.apple.focus.work": [
+                        "triggers": ["triggers": [] as [Any]],
+                        "mode": [
+                            "name": "Work",
+                            "tintColorName": "systemTealColor",
+                            "identifier": "00000000-0000-4000-8000-000000000002",
+                            "semanticType": 2,
+                            "symbolImageName": "person.fill",
+                            "modeIdentifier": "com.apple.focus.work",
+                        ],
+                    ],
+                    "com.apple.focus.personal-time": [
+                        "triggers": ["triggers": [] as [Any]],
+                        "mode": [
+                            "name": "Personal",
+                            "tintColorName": "systemPurpleColor",
+                            "identifier": "00000000-0000-4000-8000-000000000003",
+                            "semanticType": 1,
+                            "symbolImageName": "person.crop.circle",
+                            "modeIdentifier": "com.apple.focus.personal-time",
+                        ],
+                    ],
+                ] as [String: Any],
+            ]],
+        ]
+    }
+
+    func inactiveAssertionsJSON() -> [String: Any] {
+        [
+            "data": [[
+                "storeInvalidationRecords": [] as [Any],
+            ]],
+        ]
+    }
+
+    func activeAssertionsJSON() -> [String: Any] {
+        [
+            "data": [[
+                "storeAssertionRecords": [
+                    [
+                        "assertionStartDateTimestamp": 100.0,
+                        "assertionDetails": [
+                            "assertionDetailsModeIdentifier": "com.apple.focus.work",
+                            "assertionDetailsReason": "user-action",
+                        ],
+                    ],
+                    [
+                        "assertionStartDateTimestamp": 200.0,
+                        "assertionDetails": [
+                            "assertionDetailsModeIdentifier": "com.apple.donotdisturb.mode.default",
+                            "assertionDetailsReason": "user-action",
+                        ],
+                    ],
+                ],
+            ]],
+        ]
+    }
+
+    @Test func listModesMarksActiveAndSchedule() throws {
+        let records = try FocusProvider.parseModes(
+            configurations: configurationsJSON(), assertions: activeAssertionsJSON())
+        #expect(records.count == 3)
+        #expect(records[0]["mode_identifier"] == "com.apple.donotdisturb.mode.default")
+        #expect(records[0]["active"] == true)
+        #expect(records[0]["name"] == "Do Not Disturb")
+        #expect(records[0].value(at: "schedule.start") == "23:00")
+        #expect(records[0].value(at: "schedule.end") == "05:00")
+        #expect(records[0].value(at: "schedule.enabled") == true)
+        #expect(records[1]["mode_identifier"] == "com.apple.focus.personal-time")
+        #expect(records[1]["active"] == false)
+        #expect(records[2]["mode_identifier"] == "com.apple.focus.work")
+        #expect(records[2]["active"] == false)
+    }
+
+    @Test func statusInactive() throws {
+        let record = try FocusProvider.parseStatus(
+            configurations: configurationsJSON(), assertions: inactiveAssertionsJSON())
+        #expect(record["active"] == false)
+        #expect(record["mode_identifier"] == .null)
+    }
+
+    @Test func statusActiveUsesLatestAssertion() throws {
+        let record = try FocusProvider.parseStatus(
+            configurations: configurationsJSON(), assertions: activeAssertionsJSON())
+        #expect(record["active"] == true)
+        #expect(record["mode_identifier"] == "com.apple.donotdisturb.mode.default")
+        #expect(record["name"] == "Do Not Disturb")
+    }
+
+    @Test func resolveByNameAndIdentifier() throws {
+        let byId = try FocusProvider.parseMode(
+            "com.apple.focus.work",
+            configurations: configurationsJSON(),
+            assertions: inactiveAssertionsJSON())
+        #expect(byId["name"] == "Work")
+        let byName = try FocusProvider.parseMode(
+            "Personal",
+            configurations: configurationsJSON(),
+            assertions: inactiveAssertionsJSON())
+        #expect(byName["mode_identifier"] == "com.apple.focus.personal-time")
+        #expect(throws: MacCtlError.notFound(kind: "focus mode", name: "missing")) {
+            try FocusProvider.parseMode(
+                "missing",
+                configurations: configurationsJSON(),
+                assertions: inactiveAssertionsJSON())
+        }
+    }
+}
+
 struct SecurityParserTests {
     @Test func gatekeeper() {
         #expect(SecurityProvider.parseGatekeeper("assessments enabled\n")["enabled"] == true)

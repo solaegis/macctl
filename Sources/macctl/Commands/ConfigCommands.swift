@@ -176,7 +176,7 @@ struct InfoCommand: MacCtlCommand {
 
     static let tools = [
         "sw_vers", "system_profiler", "sysctl", "diskutil", "hdiutil", "pmset", "networksetup",
-        "scutil", "launchctl", "spctl", "codesign", "fdesetup", "csrutil", "security",
+        "scutil", "launchctl", "spctl", "codesign", "fdesetup", "csrutil", "security", "shortcuts",
     ]
 
     func execute(_ ctx: Context) throws {
