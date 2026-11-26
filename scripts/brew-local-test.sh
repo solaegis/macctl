@@ -12,7 +12,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 tap="${MACCTL_TEST_TAP:-solaegis/macctl-local}"
 version="$(sed -n 's/.*current = "\(.*\)".*/\1/p' "$root/Sources/MacCtlCore/Version.swift")"
 work="$(mktemp -d)"
-tarball="$work/macos-cli-${version}.tar.gz"
+tarball="$work/macctl-${version}.tar.gz"
 
 cleanup() {
   brew uninstall --formula "$tap/macctl" >/dev/null 2>&1 || true
@@ -26,7 +26,7 @@ if brew list --formula macctl >/dev/null 2>&1; then
   exit 1
 fi
 
-git -C "$root" archive --format=tar.gz --prefix="macos-cli-${version}/" -o "$tarball" HEAD
+git -C "$root" archive --format=tar.gz --prefix="macctl-${version}/" -o "$tarball" HEAD
 sha="$(shasum -a 256 "$tarball" | awk '{print $1}')"
 
 brew tap-new --no-git "$tap" >/dev/null

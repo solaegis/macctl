@@ -10,7 +10,7 @@ set -euo pipefail
 version="${1:?usage: render-formula.sh VERSION [SHA256]}"
 version="${version#v}"
 sha="${2:-}"
-repo="${MACCTL_REPO:-solaegis/macos-cli}"
+repo="${MACCTL_REPO:-solaegis/macctl}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
 if [[ -z "$sha" ]]; then
@@ -24,5 +24,5 @@ if [[ ! "$sha" =~ ^[0-9a-f]{64}$ ]]; then
 fi
 
 sed -e "s/@VERSION@/${version}/g" -e "s/@SHA256@/${sha}/g" \
-  -e "s#solaegis/macos-cli#${repo}#g" \
+  -e "s#solaegis/macctl#${repo}#g" \
   "$root/packaging/homebrew/macctl.rb.tmpl"
